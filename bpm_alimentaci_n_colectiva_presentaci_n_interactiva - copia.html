@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacitación Interactiva BPM - Alimentación Colectiva</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        tealbrand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .slide-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            visibility: hidden;
+        }
+
+        .slide-card.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-panel-light {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .pulse-soft {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%,
+            100% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.02);
+            }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #0d9488;
+            border-radius: 4px;
+        }
+
+        .temp-slider-gradient {
+            background: linear-gradient(to right, #3b82f6 0%, #06b6d4 20%, #ef4444 25%, #dc2626 70%, #f97316 85%, #eab308 100%);
+        }
+
+        /* Estilo para el certificado */
+        .certificate-border {
+            border: 2px solid #0d9488;
+            box-shadow: 0 0 30px rgba(13, 148, 136, 0.15);
+        }
+        .signature-line {
+            border-bottom: 2px solid #94a3b8;
+            width: 200px;
+            margin: 0 auto;
+        }
+
+        /* Ocultar preguntas del quiz */
+        .quiz-question {
+            display: none;
+        }
+        .quiz-question.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between select-none antialiased bg-slate-950 text-slate-100">
+
+    <header class="w-full bg-slate-900/90 border-b border-slate-800 px-4 py-3 z-30 sticky top-0 backdrop-blur-md flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-teal-600 to-emerald-400 p-2.5 rounded-xl shadow-lg shadow-teal-500/20 text-slate-950 font-bold">
+                <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-poppins text-sm md:text-base font-bold text-slate-100 leading-tight">BPM en Servicios de Alimentación Colectiva</h1>
+                <p class="text-xs text-teal-400 font-medium">Guía Interactiva para Concesiones y Comedores</p>
+            </div>
+        </div>
+
+        <!-- Middle Progress Bar & Counter -->
+        <div class="hidden md:flex items-center space-x-4 max-w-xs w-full">
+            <span class="text-xs font-semibold text-slate-400 min-w-[50px]" id="slide-number-display">1 / 12</span>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700/50">
+                <div id="progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-400 h-full w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center space-x-2">
+            <button onclick="toggleSlideMenu()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition flex items-center gap-1.5 border border-slate-700">
+                <i class="fa-solid fa-list-ul text-teal-400"></i>
+                <span class="hidden sm:inline">Índice</span>
+            </button>
+            <button onclick="toggleFullscreen()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition border border-slate-700" title="Pantalla Completa">
+                <i class="fa-solid fa-expand text-teal-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 relative w-full max-w-7xl mx-auto p-3 sm:p-6 md:p-8 flex items-center justify-center overflow-hidden">
+
+        <!-- SLIDE 1: PORTADA INTERACTIVA -->
+        <div class="slide-card active" data-slide="1">
+            <div class="glass-panel p-6 sm:p-10 rounded-3xl h-full min-h-[520px] flex flex-col justify-between relative overflow-hidden border border-slate-800">
+                <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -top-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-xs font-bold uppercase tracking-wider mb-6">
+                        <i class="fa-solid fa-circle-dot text-emerald-400 animate-pulse text-[10px]"></i> Formación en Buenas Prácticas de Manufactura
+                    </span>
+                    <h1 class="font-poppins text-3xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-4">
+                        Buenas Prácticas de <span class="bg-clip-text text-transparent bg-gradient-to-r from-teal-400 to-emerald-400">Manipulación (BPM)</span>
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg max-w-2xl font-light leading-relaxed">
+                        Guía práctica para fortalecer las buenas prácticas de manipulación y garantizar la inocuidad de los alimentos en los servicios de alimentación.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+                    <div class="glass-panel-light p-4 rounded-2xl flex items-center space-x-3">
+                        <i class="fa-solid fa-user-shield text-2xl text-teal-400"></i>
+                        <div>
+                            <h4 class="text-xs text-slate-400 font-medium">Dirigido a</h4>
+                            <p class="text-sm font-semibold text-slate-100">Personal Operativo</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel-light p-4 rounded-2xl flex items-center space-x-3">
+                        <i class="fa-solid fa-utensils text-2xl text-emerald-400"></i>
+                        <div>
+                            <h4 class="text-xs text-slate-400 font-medium">Aplicación</h4>
+                            <p class="text-sm font-semibold text-slate-100">Alimentación Colectiva</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel-light p-4 rounded-2xl flex items-center space-x-3">
+                        <i class="fa-solid fa-award text-2xl text-amber-400"></i>
+                        <div>
+                            <h4 class="text-xs text-slate-400 font-medium">Meta</h4>
+                            <p class="text-sm font-semibold text-slate-100">Cero Intoxicaciones (ETA)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+                    <span class="text-xs text-slate-400">Usa las flechas de tu teclado o los botones inferiores para navegar</span>
+                    <button onclick="nextSlide()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-teal-500/20 transition flex items-center gap-2">
+                        <span>Iniciar Capacitación</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: POR QUÉ ES VITAL LA INOCUIDAD -->
+        <div class="slide-card" data-slide="2">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-bullseye"></i> <span>Módulo 1: Conciencia Operativa</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-4xl font-bold text-white mb-2">¿Por qué nuestro trabajo define la salud colectiva?</h2>
+                    <p class="text-slate-400 text-sm sm:text-base">A diferencia de un restaurante familiar, en alimentación colectiva servimos a cientos o miles de comensales en un solo turno.</p>
+                </div>
+
+                <!-- Interactive Impact Comparison Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-4">
+                    <div class="glass-panel-light p-5 rounded-2xl border-l-4 border-rose-500 hover:border-rose-400 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-rose-400 text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Consecuencias de una Mala Práctica
+                            </h3>
+                            <span class="text-xs bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-full font-bold">Alto Riesgo</span>
+                        </div>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-xmark text-rose-400 mt-1"></i>
+                                <span><strong>Brote Masivo de ETA:</strong> Intoxicación masiva de trabajadores o usuarios.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-xmark text-rose-400 mt-1"></i>
+                                <span><strong>Cierre de Operaciones:</strong> Clausura inmediata por la autoridad sanitaria.</span>
+                            </li>
+                            <li class="farable al clex items-start gap-2">
+                                <i class="fa-solid fa-xmark text-rose-400 mt-1"></i>
+                                <span><strong>Sanciones Administrativas:</strong> Rescisión unilateral del contrato.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel-light p-5 rounded-2xl border-l-4 border-emerald-500 hover:border-emerald-400 transition">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-emerald-400 text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-shield-check"></i> Beneficios de APLICAR BPM
+                            </h3>
+                            <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full font-bold">Estándar Pro</span>
+                        </div>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
+                                <span><strong>Alimentos Seguros:</strong> Protege a los consumidores y previene brotes de ETA.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
+                                <span><strong>Cumplimiento Legal y Operativo:</strong> Evita clausuras, multas sanitarias y cierres.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
+                                <span><strong>Protección del Contrato y Reputación:</strong> Asegura la continuidad comercial y fortalece la confianza del cliente.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Highlight Box -->
+                <div class="bg-teal-950/60 border border-teal-500/30 p-4 rounded-2xl flex items-center gap-4">
+                    <div class="text-3xl text-teal-400"><i class="fa-solid fa-quote-left"></i></div>
+                    <p class="text-xs sm:text-sm text-teal-200 italic font-medium">
+                        "Un alimento inocuo es aquel que no causa daño a la salud de quien lo consume. La inocuidad no se negocia en la cocina."
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: LOS 3 PELIGROS DE LOS ALIMENTOS (INTERACTIVO) -->
+        <div class="slide-card" data-slide="3">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-bug"></i> <span>Módulo 2: Identificación de Riesgos</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">Los 3 Peligros en la Producción de Alimentos</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Haz clic en cada pestaña para explorar los tipos de peligros y cómo prevenirlos:</p>
+                </div>
+
+                <!-- Interactive Tabs -->
+                <div class="my-4">
+                    <div class="flex space-x-2 border-b border-slate-800 pb-2 mb-4 overflow-x-auto">
+                        <button onclick="switchHazardTab('bio')" id="tab-btn-bio" class="hazard-tab-btn active px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-microscope"></i> Biológicos (Invisibles)
+                        </button>
+                        <button onclick="switchHazardTab('chem')" id="tab-btn-chem" class="hazard-tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-xs font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-vial"></i> Químicos (Sustancias)
+                        </button>
+                        <button onclick="switchHazardTab('phys')" id="tab-btn-phys" class="hazard-tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-xs font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-bone"></i> Físicos (Objetos)
+                        </button>
+                    </div>
+
+                    <!-- Tab Contents -->
+                    <div id="tab-content-bio" class="hazard-content grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-panel-light p-4 rounded-2xl border-l-4 border-rose-500">
+                            <h4 class="text-rose-400 font-bold text-base mb-1">¿Qué son?</h4>
+                            <p class="text-xs text-slate-300">Bacterias, virus y parásitos patógenos capaces de contaminar los alimentos, siendo la principal causa de Enfermedades Transmitidas por Alimentos (ETA) e infecciones gastrointestinales en los consumidores.</p>
+                            <div class="mt-3 flex items-center gap-2 text-xs text-amber-300 font-semibold bg-amber-950/40 p-2 rounded-lg">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Origen: Manos sucias, alimentos crudos, insectos, saliva.
+                            </div>
+                        </div>
+                        <div class="glass-panel-light p-4 rounded-2xl border-l-4 border-teal-500">
+                            <h4 class="text-teal-400 font-bold text-base mb-1">Medida Preventiva Operativa</h4>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                                <li>Correcto lavado de manos cada 20-30 min.</li>
+                                <li>Cocción completa (>75°C en el centro).</li>
+                                <li>Mantener la cadena de frío (<5°C).</li>
+                                <li>Separar alimentos crudos de los cocidos.</li>
+                                <li>Usar tablas y utensilios de diferentes colores.</li>
+                                <li>Desinfectar superficies y equipos.</li>
+                                <li>Proteger los alimentos.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-chem" class="hazard-content hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-panel-light p-4 rounded-2xl border-l-4 border-amber-500">
+                            <h4 class="text-amber-400 font-bold text-base mb-1">¿Qué son?</h4>
+                            <p class="text-xs text-slate-300">Restos de detergentes, cloro, desengrasantes, plaguicidas o insecticidas en contacto con el alimento.</p>
+                            <div class="mt-3 flex items-center gap-2 text-xs text-amber-300 font-semibold bg-amber-950/40 p-2 rounded-lg">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Origen: Mal enjuague o frascos de comida usados para químicos.
+                            </div>
+                        </div>
+                        <div class="glass-panel-light p-4 rounded-2xl border-l-4 border-teal-500">
+                            <h4 class="text-teal-400 font-bold text-base mb-1">Medida Preventiva Operativa</h4>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                                <li>Almacenar químicos LEJOS de la cocina y alimentos.</li>
+                                <li>NUNCA usar envases de bebida/comida para químicos.</li>
+                                <li>Enjuagar con abundante agua potable.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-phys" class="hazard-content hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-panel-light p-4 rounded-2xl border-l-4 border-sky-500">
+                            <h4 class="text-sky-400 font-bold text-base mb-1">¿Qué son?</h4>
+                            <p class="text-xs text-slate-300">Cuerpos extraños como cabellos, uñas, aretes, astillas de madera, vidrios o grapas de empaques.</p>
+                            <div class="mt-3 flex items-center gap-2 text-xs text-amber-300 font-semibold bg-amber-950/40 p-2 rounded-lg">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Origen: Joyas, falta de gorro, mala manipulación.
+                            </div>
+                        </div>
+                        <div class="glass-panel-light p-4 rounded-2xl border-l-4 border-teal-500">
+                            <h4 class="text-teal-400 font-bold text-base mb-1">Medida Preventiva Operativa</h4>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                                <li>Prohibido usar joyas, relojes o aretes.</li>
+                                <li>Uso obligatorio de cofia/gorro y barba cubierta.</li>
+                                <li>Revisión previa de insumos y vajilla.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-400 text-center bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                    <span class="text-teal-400 font-semibold">Regla de Oro:</span> Si detectas cualquiera de estos peligros en un lote de comida, ¡reporta inmediatamente al supervisor!
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: HIGIENE PERSONAL DEL MANIPULADOR -->
+        <div class="slide-card" data-slide="4">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-user-check"></i> <span>Módulo 3: Presentación e Higiene Personal</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-2">Checklist del Manipulador de Alimentos</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Hábitos indispensables antes de ingresar a la zona de producción:</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 my-3">
+                    <div class="glass-panel-light p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition">
+                        <div class="text-teal-400 text-2xl mb-2"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h4 class="font-bold text-slate-200 text-sm">Gorro / Cofia Completa</h4>
+                        <p class="text-xs text-slate-400 mt-1">Debe cubrir la totalidad del cabello. Ningún mechón debe quedar expuesto.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition">
+                        <div class="text-emerald-400 text-2xl mb-2"><i class="fa-solid fa-head-side-mask"></i></div>
+                        <h4 class="font-bold text-slate-200 text-sm">Tapabocas / Mascarilla</h4>
+                        <p class="text-xs text-slate-400 mt-1">Cubriendo boca y nariz por completo durante la preparación y servido.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition">
+                        <div class="text-rose-400 text-2xl mb-2"><i class="fa-solid fa-ban font-bold"></i></div>
+                        <h4 class="font-bold text-slate-200 text-sm">Cero Joyas y Maquillaje</h4>
+                        <p class="text-xs text-slate-400 mt-1">Prohibido anillos, pulseras, relojes, aretes o uñas con esmalte.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition">
+                        <div class="text-sky-400 text-2xl mb-2"><i class="fa-solid fa-shirt"></i></div>
+                        <h4 class="font-bold text-slate-200 text-sm">Uniforme Limpio y Exclusivo</h4>
+                        <p class="text-xs text-slate-400 mt-1">Chaqueta, pantalón, gorro y delantal . No usar la ropa de calle en la cocina.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition">
+                        <div class="text-amber-400 text-2xl mb-2"><i class="fa-solid fa-hand-sparkles"></i></div>
+                        <h4 class="font-bold text-slate-200 text-sm">Uñas Cortas y Limpias</h4>
+                        <p class="text-xs text-slate-400 mt-1">Sin esmalte ni postizos. Cepilladas diariamente debajo del borde libre.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-3.5 rounded-2xl border border-slate-800 hover:border-teal-500/50 transition">
+                        <div class="text-indigo-400 text-2xl mb-2"><i class="fa-solid fa-shoe-prints"></i></div>
+                        <h4 class="font-bold text-slate-200 text-sm">Calzado Antideslizante</h4>
+                        <p class="text-xs text-slate-400 mt-1">Cerrado, exclusivo de trabajo y resistente a líquidos calientes.</p>
+                    </div>
+                </div>
+
+                <div class="bg-rose-950/30 border border-rose-500/30 p-3 rounded-2xl flex items-center justify-between text-xs text-rose-200">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-notes-medical text-rose-400 text-base"></i>
+                        <span><strong>¿Padeces fiebre, diarrea o tos?</strong> Notifica de inmediato a tu lider o supervisor. No manipules alimentos en estado febril.</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: LAVADO DE MANOS + CRONÓMETRO INTERACTIVO -->
+        <div class="slide-card" data-slide="5">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-hands-bubbles"></i> <span>Módulo 4: Higiene de Manos</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-2">Técnica Correcta de Lavado de Manos</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Las manos son la herramienta número uno de contaminación. ¡Realízalo en 20 segundos mínimo!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-2 items-center">
+                    <!-- Interactive Timer Simulation -->
+                    <div class="glass-panel-light p-5 rounded-2xl border border-teal-500/30 text-center flex flex-col items-center justify-center">
+                        <div class="text-xs font-bold text-teal-400 uppercase tracking-widest mb-1">Simulador de Lavado</div>
+                        <div id="handwash-timer" class="text-5xl font-black font-poppins text-white my-2">20s</div>
+                        <button id="timer-btn" onclick="startHandwashTimer()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-teal-500/20">
+                            <i class="fa-solid fa-play"></i> Iniciar Practica 20s
+                        </button>
+                        <p id="timer-status" class="text-[11px] text-slate-400 mt-2">Haz clic para ensayar la duración real recomendada.</p>
+                    </div>
+
+                    <!-- Steps List -->
+                    <div class="md:col-span-2 space-y-0.5">
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">1</span>
+                            <span class="text-xs text-slate-200">Liberar manos y muñecas de cualquier accesorio (anillos, reloj, pulseras).</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">2</span>
+                            <span class="text-xs text-slate-200">Mojar las manos con agua de chorro.</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">3</span>
+                            <span class="text-xs text-slate-200">Aplicar jabón y frotar generando abundante espuma (palmas, dorso, entre los dedos y debajo de las uñas) durante al menos 20 segundos.</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">4</span>
+                            <span class="text-xs text-slate-200">Enjuagar con abundante agua de chorro.</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">5</span>
+                            <span class="text-xs text-slate-200">Eliminar el exceso de agua agitando suavemente las manos y secar con papel toalla.</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">6</span>
+                            <span class="text-xs text-slate-200">Cerrar el grifo (caño) usando el mismo papel toalla.</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-xs flex items-center justify-center">7</span>
+                            <span class="text-xs text-slate-200">Desechar el papel en el tacho correspondiente.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-300 text-center">
+                    <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <i class="fa-solid fa-door-open text-teal-400 mb-1 block"></i> Al ingresar a la cocina
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <i class="fa-solid fa-drumstick-bite text-amber-400 mb-1 block"></i> Tras tocar alimentos crudos
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <i class="fa-solid fa-restroom text-rose-400 mb-1 block"></i> Después de ir al baño
+                    </div>
+                    <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <i class="fa-solid fa-trash-can text-sky-400 mb-1 block"></i> Luego de botar basura
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: CONTAMINACIÓN CRUZADA Y TABLAS DE COLORES -->
+        <div class="slide-card" data-slide="6">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-code-merge"></i> <span>Módulo 5: Prevención Cruzada</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">Código Estándar de Tablas de Picar</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Selecciona una tabla para ver su uso exclusivo y evitar contaminación entre insumos:</p>
+                </div>
+
+                <!-- Interactive Color Board Selector -->
+                <div class="my-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4">
+                        <button onclick="selectBoard('red')" id="board-btn-red" class="p-3 rounded-2xl bg-rose-600/30 border border-rose-500/50 text-rose-200 text-xs font-bold transition hover:scale-105 flex flex-col items-center gap-2">
+                            <div class="w-8 h-6 bg-rose-600 rounded-md shadow"></div>
+                            <span>Tabla Roja</span>
+                        </button>
+                        <button onclick="selectBoard('yellow')" id="board-btn-yellow" class="p-3 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-200 text-xs font-bold transition hover:scale-105 flex flex-col items-center gap-2">
+                            <div class="w-8 h-6 bg-amber-400 rounded-md shadow"></div>
+                            <span>Tabla Amarilla</span>
+                        </button>
+                        <button onclick="selectBoard('blue')" id="board-btn-blue" class="p-3 rounded-2xl bg-sky-500/20 border border-sky-500/30 text-sky-200 text-xs font-bold transition hover:scale-105 flex flex-col items-center gap-2">
+                            <div class="w-8 h-6 bg-sky-500 rounded-md shadow"></div>
+                            <span>Tabla Azul</span>
+                        </button>
+                        <button onclick="selectBoard('green')" id="board-btn-green" class="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-200 text-xs font-bold transition hover:scale-105 flex flex-col items-center gap-2">
+                            <div class="w-8 h-6 bg-emerald-500 rounded-md shadow"></div>
+                            <span>Tabla Verde</span>
+                        </button>
+                        <button onclick="selectBoard('white')" id="board-btn-white" class="p-3 rounded-2xl bg-slate-200/20 border border-slate-300/30 text-slate-100 text-xs font-bold transition hover:scale-105 flex flex-col items-center gap-2 col-span-2 sm:col-span-1">
+                            <div class="w-8 h-6 bg-slate-100 rounded-md shadow"></div>
+                            <span>Tabla Blanca</span>
+                        </button>
+                    </div>
+
+                    <!-- Board Display Details -->
+                    <div id="board-info-box" class="glass-panel-light p-5 rounded-2xl border-l-4 border-rose-500 flex items-center justify-between">
+                        <div>
+                            <span id="board-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Uso Específico</span>
+                            <h3 id="board-title" class="text-lg font-bold text-white mt-1">Tabla Roja: Carnes Rojas Crudas</h3>
+                            <p id="board-desc" class="text-xs text-slate-300 mt-1">Uso exclusivo para vacuno, cerdo, cordero crudo. NUNCA picar alimentos cocidos o verduras en esta tabla sin desinfectar.</p>
+                        </div>
+                        <div id="board-icon" class="text-4xl text-rose-400 pl-4">
+                            <i class="fa-solid fa-cow"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-start gap-2">
+                        <i class="fa-solid fa-arrow-right-arrow-left text-amber-400 text-base mt-0.5"></i>
+                        <div>
+                            <strong class="text-slate-200">Contaminación Directa:</strong>
+                            <p class="text-slate-400">Ocurre cuando sangre o jugos de carne cruda caen directamente sobre comida lista para comer.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-start gap-2">
+                        <i class="fa-solid fa-utensils text-sky-400 text-base mt-0.5"></i>
+                        <div>
+                            <strong class="text-slate-200">Contaminación Indirecta:</strong>
+                            <p class="text-slate-400">Ocurre al usar el mismo cuchillo o tabla para pollo crudo y luego cortar queso o verduras.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: CONTROL DE TEMPERATURA (TERMÓMETRO INTERACTIVO) -->
+        <div class="slide-card" data-slide="7">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-temperature-three-quarters"></i> <span>Módulo 6: Cadena de Frío y Cocción</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">El Termómetro de la Inocuidad</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Mueve el deslizador interactivo para descubrir la Zona de Peligro Térmico:</p>
+                </div>
+
+                <!-- Interactive Temperature Gauge -->
+                <div class="my-4 glass-panel-light p-5 rounded-2xl border border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-slate-400">Ajustar Temperatura Actual:</span>
+                        <span id="temp-value" class="text-2xl font-black font-poppins text-rose-400">37°C</span>
+                    </div>
+
+                    <!-- Slider -->
+                    <input type="range" min="-18" max="100" value="37" id="temp-slider" oninput="updateTempDisplay(this.value)" class="w-full h-3 rounded-lg appearance-none cursor-pointer temp-slider-gradient">
+
+                    <!-- Thermometer Status Box -->
+                    <div id="temp-status-box" class="mt-4 p-4 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="temp-icon" class="text-3xl text-rose-400"><i class="fa-solid fa-skull-crossbones"></i></div>
+                            <div>
+                                <h4 id="temp-zone-title" class="font-bold text-rose-300 text-sm sm:text-base">¡ZONA DE PELIGRO TÉRMICO! (5°C a 60°C)</h4>
+                                <p id="temp-zone-desc" class="text-xs text-slate-200 mt-0.5">Las bacterias se duplican cada 20 minutos. NUNCA mantengas la comida a esta temperatura.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs">
+                    <div class="p-3 rounded-xl bg-sky-950/40 border border-sky-500/30">
+                        <span class="text-sky-300 font-bold block mb-1">Refrigeración</span>
+                        <p class="text-slate-300">Mantener siempre por debajo de <strong>5°C</strong>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30">
+                        <span class="text-rose-300 font-bold block mb-1">Cocción Segura</span>
+                        <p class="text-slate-300">Temperatura interna mínima de <strong>75°C</strong>.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/30">
+                        <span class="text-amber-300 font-bold block mb-1">Servicio Caliente</span>
+                        <p class="text-slate-300">Mantener en baño maría a más de <strong>60°C</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: ALMACENAMIENTO Y REGLA PEPS -->
+        <div class="slide-card" data-slide="8">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-boxes-packing"></i> <span>Módulo 7: Almacenamiento Profesional</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">Regla PEPS y Orden en Cámaras Frías</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Primeras Entradas, Primeras Salidas: Lo primero que entra es lo primero que se consume.</p>
+                </div>
+
+                <!-- Visual Cold Room Shelf Simulation -->
+                <div class="my-2 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 space-y-2">
+                    <div class="text-xs font-bold text-teal-400 uppercase tracking-wider mb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-snowflake"></i> Distribución Correcta en la Cámara</span>
+                        <span class="text-[10px] text-slate-400">De arriba hacia abajo</span>
+                    </div>
+
+                    <!-- Shelf Level 1 -->
+                    <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center">1</span>
+                            <span class="font-bold text-slate-100">Nivel Superior:</span>
+                            <span class="text-slate-300">Alimentos Cocinados y listos para consumo (Postres, Guisos listos).</span>
+                        </div>
+                        <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold hidden sm:inline">Cero Riesgo de Goteo</span>
+                    </div>
+
+                    <!-- Shelf Level 2 -->
+                    <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-sky-500/20 text-sky-300 font-bold flex items-center justify-center">2</span>
+                            <span class="font-bold text-slate-100">Nivel Medio:</span>
+                            <span class="text-slate-300">Lácteos, embutidos y verduras desinfectadas en envases tapados.</span>
+                        </div>
+                    </div>
+
+                    <!-- Shelf Level 3 -->
+                    <div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/30 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-rose-500/20 text-rose-300 font-bold flex items-center justify-center">3</span>
+                            <span class="font-bold text-slate-100">Nivel Inferior:</span>
+                            <span class="text-slate-300">Carnes y Aves crudas en recipientes herméticos con atajagotas.</span>
+                        </div>
+                        <span class="text-[10px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full font-semibold hidden sm:inline">Evita Gotear Abajo</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-start gap-2">
+                        <i class="fa-solid fa-pallet text-amber-400 text-sm mt-0.5"></i>
+                        <span><strong>Distancia del Suelo:</strong> Nunca colocar sacos ni cajas directo al piso. Usar parihuelas a mínimo 15 cm.</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-start gap-2">
+                        <i class="fa-solid fa-tag text-teal-400 text-sm mt-0.5"></i>
+                        <span><strong>Rotulado de Apertura:</strong> Todo frasco o empaque abierto debe llevar fecha y hora de apertura.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: LIMPIEZA VS DESINFECCIÓN -->
+        <div class="slide-card" data-slide="9">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-pump-soap"></i> <span>Módulo 8: Higiene de Instalaciones</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">Limpiar NO es lo mismo que Desinfectar</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Son dos pasos complementarios e indispensables en la cocina industrial.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
+                    <div class="glass-panel-light p-4 rounded-2xl border-t-4 border-sky-400">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-broom text-sky-400 text-xl"></i>
+                            <h3 class="font-bold text-white text-base">PASO 1: LIMPIAR</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-2">Eliminar la mugre visible, grasa, restos de comida y polvo.</p>
+                        <div class="bg-sky-950/40 p-2.5 rounded-xl text-[11px] text-sky-200">
+                            <strong>Insumos:</strong> Agua + Detergente industrial. Acción mecánica (refregar).
+                        </div>
+                    </div>
+
+                    <div class="glass-panel-light p-4 rounded-2xl border-t-4 border-emerald-400">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-shield-virus text-emerald-400 text-xl"></i>
+                            <h3 class="font-bold text-white text-base">PASO 2: DESINFECTAR</h3>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-2">Reducir los microorganismos invisibles a un nivel seguro para la salud.</p>
+                        <div class="bg-emerald-950/40 p-2.5 rounded-xl text-[11px] text-emerald-200">
+                            <strong>Insumos:</strong> Solución desinfectante (Cloro o Amonio) respetando la dosis (PPM).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Warning Callout -->
+                <div class="bg-rose-950/50 border border-rose-500/40 p-3.5 rounded-2xl flex items-center gap-3">
+                    <i class="fa-solid fa-skull-crossbones text-rose-400 text-2xl"></i>
+                    <div class="text-xs text-rose-200">
+                        <strong class="text-rose-300 uppercase font-bold">¡ADVERTENCIA CRÍTICA DE SEGURIDAD!</strong>
+                        <p class="mt-0.5">NUNCA mezcles detergente con lejía (cloro) o amoniaco. La mezcla produce gases altamente tóxicos que pueden causar asfixia inmediata.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: SERVIDO Y LÍNEA DE CONCESIÓN -->
+        <div class="slide-card" data-slide="10">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-concierge-bell"></i> <span>Módulo 9: Servicio y Línea de Atención</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">Inocuidad en el Servido de Alimentación Colectiva</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">El momento final de la cadena requiere la misma rigurosidad técnica:</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-2">
+                    <div class="glass-panel-light p-4 rounded-2xl border border-slate-800">
+                        <div class="text-amber-400 text-2xl mb-2"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                        <h4 class="font-bold text-slate-100 text-sm">Línea Caliente (>60°C)</h4>
+                        <p class="text-xs text-slate-400 mt-1">Verificar que el agua del baño maría esté caliente antes de colocar los contenedores de comida.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-4 rounded-2xl border border-slate-800">
+                        <div class="text-sky-400 text-2xl mb-2"><i class="fa-solid fa-snowflake"></i></div>
+                        <h4 class="font-bold text-slate-100 text-sm">Línea Fría (<5°C)</h4>
+                        <p class="text-xs text-slate-400 mt-1">Ensaladas con mayonesa o postres lácteos deben estar sobre camas de hielo o vitrinas refrigeradas.</p>
+                    </div>
+
+                    <div class="glass-panel-light p-4 rounded-2xl border border-slate-800">
+                        <div class="text-teal-400 text-2xl mb-2"><i class="fa-solid fa-utensils"></i></div>
+                        <h4 class="font-bold text-slate-100 text-sm">Utensilios Exclusivos</h4>
+                        <p class="text-xs text-slate-400 mt-1">Un cucharón o pinza por cada preparación. NUNCA cruzar utensilios entre platos distintos.</p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-teal-950/40 border border-teal-500/30 text-xs text-teal-200 flex items-center gap-3">
+                    <i class="fa-solid fa-wine-glass text-teal-400 text-xl"></i>
+                    <div>
+                        <strong>Manejo Higiénico de Vajilla:</strong> Toma los platos por la base inferior, los cubiertos por el mango y los vasos por la mitad inferior. NUNCA introduzcas los dedos dentro de los vasos o platos.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: QUIZ INTERACTIVO - PREGUNTA POR PREGUNTA -->
+        <div class="slide-card" data-slide="11">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl h-full flex flex-col justify-between border border-slate-800">
+                <div>
+                    <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-circle-question"></i> <span>Módulo 10: Evaluemos lo Aprendido</span>
+                    </div>
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-bold text-white mb-1">Desafío de Inocuidad</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Responde cada pregunta para avanzar. Debes acertar todas para obtener tu certificado.</p>
+                </div>
+
+                <!-- Quiz Container -->
+                <div class="my-2 glass-panel-light p-4 rounded-2xl border border-slate-800 flex-1 flex flex-col">
+                    <!-- Progress Indicator -->
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs text-slate-400">Pregunta <span id="current-q-num">1</span> de <span id="total-q-num">5</span></span>
+                        <span id="quiz-progress-badge" class="text-xs bg-slate-800 px-3 py-1 rounded-full text-slate-300">0 / 5 correctas</span>
+                    </div>
+
+                    <!-- Questions Container -->
+                    <div id="quiz-questions-container" class="flex-1">
+                        <!-- Pregunta 1 -->
+                        <div class="quiz-question active" data-question="1">
+                            <h3 class="text-base font-bold text-white mb-3">1. ¿Cuál es el rango de temperatura conocido como la "Zona de Peligro"?</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkQuizAnswer(this, false, 1)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>a) Entre -18°C y 0°C</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, true, 1)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>b) Entre 5°C y 60°C</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, false, 1)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>c) Por encima de 75°C</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                            </div>
+                            <div class="quiz-feedback mt-3 p-3 rounded-xl hidden text-sm font-semibold"></div>
+                        </div>
+
+                        <!-- Pregunta 2 -->
+                        <div class="quiz-question" data-question="2">
+                            <h3 class="text-base font-bold text-white mb-3">2. ¿Cuál es el tiempo MÍNIMO recomendado para el lavado de manos?</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkQuizAnswer(this, false, 2)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>a) 10 segundos</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, true, 2)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>b) 20 segundos</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, false, 2)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>c) 45 segundos</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                            </div>
+                            <div class="quiz-feedback mt-3 p-3 rounded-xl hidden text-sm font-semibold"></div>
+                        </div>
+
+                        <!-- Pregunta 3 -->
+                        <div class="quiz-question" data-question="3">
+                            <h3 class="text-base font-bold text-white mb-3">3. Según el código de colores, ¿qué alimento se pica en la tabla AZUL?</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkQuizAnswer(this, false, 3)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>a) Carnes rojas (res, cerdo)</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, false, 3)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>b) Aves crudas (pollo)</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, true, 3)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>c) Pescados y mariscos</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                            </div>
+                            <div class="quiz-feedback mt-3 p-3 rounded-xl hidden text-sm font-semibold"></div>
+                        </div>
+
+                        <!-- Pregunta 4 -->
+                        <div class="quiz-question" data-question="4">
+                            <h3 class="text-base font-bold text-white mb-3">4. ¿Cuál de estos es un peligro FÍSICO en los alimentos?</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkQuizAnswer(this, false, 4)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>a) Salmonella</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, false, 4)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>b) Restos de detergente</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, true, 4)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>c) Cabello o astillas de vidrio</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                            </div>
+                            <div class="quiz-feedback mt-3 p-3 rounded-xl hidden text-sm font-semibold"></div>
+                        </div>
+
+                        <!-- Pregunta 5 -->
+                        <div class="quiz-question" data-question="5">
+                            <h3 class="text-base font-bold text-white mb-3">5. La regla PEPS significa:</h3>
+                            <div class="space-y-2">
+                                <button onclick="checkQuizAnswer(this, false, 5)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>a) Productos Estériles y Protegidos</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, true, 5)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>b) Primeras Entradas, Primeras Salidas</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                                <button onclick="checkQuizAnswer(this, false, 5)" class="quiz-option w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm text-slate-200 transition flex items-center justify-between">
+                                    <span>c) Preparar Envases para Salida</span>
+                                    <i class="fa-regular fa-circle text-slate-500"></i>
+                                </button>
+                            </div>
+                            <div class="quiz-feedback mt-3 p-3 rounded-xl hidden text-sm font-semibold"></div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-800">
+                        <button id="quiz-prev-btn" onclick="navigateQuiz(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-chevron-left"></i> Anterior
+                        </button>
+                        <span id="quiz-status-text" class="text-xs text-slate-400">Responde la pregunta para continuar</span>
+                        <button id="quiz-next-btn" onclick="navigateQuiz(1)" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            Siguiente <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Finalizar button (visible solo cuando todas son correctas) -->
+                    <div id="quiz-complete-container" class="hidden mt-3 text-center">
+                        <button onclick="goToSlide(12)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-teal-500/20">
+                            <i class="fa-solid fa-award mr-2"></i> Ver mi Certificado
+                        </button>
+                        <p class="text-xs text-emerald-400 mt-2">¡Excelente! Has respondido correctamente todas las preguntas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: CERTIFICADO DIGITAL CON FIRMA -->
+        <div class="slide-card" data-slide="12">
+            <div class="glass-panel p-3 sm:p-4 rounded-3xl h-screen min-h-[550px] flex flex-col justify-start pt-6 border border-slate-800 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-teal-500/5 to-transparent pointer-events-none"></div>
+
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-award"></i> Certificado de Capacitación
+                    </span>
+                    <h2 class="font-poppins text-3xl sm:text-4xl font-extrabold text-white mb-2">¡Felicidades!</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto">
+                        Has completado exitosamente la capacitación en Buenas Prácticas de Manipulación.
+                    </p>
+                </div>
+
+                <!-- CERTIFICADO DIGITAL -->
+                <div class="my-4 max-w-2xl mx-auto w-full">
+                    <div class="certificate-border bg-slate-900/90 rounded-2xl p-3 sm:p-4 pt-2 w-full max-w-4xl border border-teal-500/30">
+                        <!-- Logo / Sello -->
+                        <div class="flex justify-center mb-4">
+                            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-teal-600 to-emerald-400 flex items-center justify-center text-slate-950 text-2xl">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                        </div>
+
+                        <h3 class="font-poppins text-xl font-bold text-white">CERTIFICADO DE CAPACITACIÓN</h3>
+                        <p class="text-xs text-slate-400 mt-1">En Buenas Prácticas de Manipulación (BPM) - Alimentación Colectiva</p>
+
+                       <div class="my-4 p-4 rounded-xl bg-slate-800/50 border border-slate-700">
+    <p class="text-xs text-slate-400">Otorgado a:</p>
+    <div class="flex items-center justify-center gap-2">
+        <input type="text" id="cert-name-input" placeholder="Escribe tu nombre completo" class="bg-transparent text-xl font-bold text-teal-400 text-center border-b border-teal-500/30 focus:border-teal-400 outline-none w-full max-w-xs">
+    </div>
+</div>
+
+                        <div class="text-xs text-slate-300 space-y-1">
+                            <p>Por haber completado satisfactoriamente el módulo de capacitación interactiva</p>
+                            <p>y demostrado conocimiento en los principios de inocuidad alimentaria.</p>
+                        </div>
+
+                        <!-- Firma Digital -->
+                        <div class="mt-3 pt-4 border-t border-slate-700">
+    <div class="flex flex-col items-center">
+        <div class="signature-line"></div>
+        <div class="mt-1">
+            <p class="text-sm font-semibold text-white">Ing. Erick Rojas Manayay</p>
+            <p class="text-xs text-teal-400">CIP N° 354101</p>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1">Supervisor de calidad</p>
+    </div>
+</div>
+
+                        <!-- Fecha -->
+                        <div class="mt-3 text-[10px] text-slate-500">
+                            <span id="cert-date">Fecha de emisión: </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 flex-wrap">
+                    <button onclick="goToSlide(1)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Reiniciar
+                    </button>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Imprimir Certificado
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="w-full bg-slate-900/90 border-t border-slate-800 px-4 py-3 z-30 sticky bottom-0 backdrop-blur-md flex items-center justify-between">
+        <button onclick="prevSlide()" id="prev-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-2 border border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-chevron-left"></i> <span>Anterior</span>
+        </button>
+
+        <!-- Slide Indicators Dots -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto max-w-[200px] sm:max-w-none px-2" id="dots-container">
+            <!-- Dots generated dynamically via JS -->
+        </div>
+
+        <button onclick="nextSlide()" id="next-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-teal-500/20">
+            <span>Siguiente</span> <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </footer>
+
+    <div id="slide-drawer" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex justify-end">
+        <div class="w-full max-w-sm bg-slate-900 h-full border-l border-slate-800 p-6 flex flex-col justify-between overflow-y-auto custom-scrollbar">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                    <h3 class="font-poppins font-bold text-slate-100 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-teal-400"></i> Índices de la Presentación
+                    </h3>
+                    <button onclick="toggleSlideMenu()" class="text-slate-400 hover:text-white text-lg p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="space-y-2 text-xs" id="drawer-slide-list">
+                    <!-- Dynamic Slide Links -->
+                </div>
+            </div>
+            <div class="pt-4 border-t border-slate-800 text-center text-[11px] text-slate-500">
+                Buenas Prácticas de Manipulación - Alimentación Colectiva
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // NAVEGACIÓN DE DIAPOSITIVAS
+        // ==========================================
+        let currentSlide = 1;
+        const totalSlides = 12;
+
+        const slideTitles = [
+            "1. Portada & Bienvenida",
+            "2. ¿Por qué la Inocuidad es Vital?",
+            "3. Los 3 Peligros en la Cocina",
+            "4. Checklist del Manipulador",
+            "5. Protocolo de Lavado de Manos",
+            "6. Tablas de Colores & Prevención",
+            "7. Termómetro & Zona de Peligro",
+            "8. Almacenamiento & Regla PEPS",
+            "9. Limpieza vs. Desinfección",
+            "10. Servido & Línea de Concesión",
+            "11. Desafío de Inocuidad (5 Preguntas)",
+            "12. Certificado Digital"
+        ];
+
+        // Variables para el quiz
+        let quizAnswered = { 1: false, 2: false, 3: false, 4: false, 5: false };
+        let quizCorrect = { 1: false, 2: false, 3: false, 4: false, 5: false };
+        let currentQuestion = 1;
+        const totalQuestions = 5;
+
+        function updateSlideView() {
+            // Toggle active classes on slide cards
+            document.querySelectorAll('.slide-card').forEach((card) => {
+                const slideNum = parseInt(card.getAttribute('data-slide'));
+                if (slideNum === currentSlide) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+
+            // Update Progress Bar & Displays
+            const percentage = (currentSlide / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('slide-number-display').innerText = `${currentSlide} / ${totalSlides}`;
+
+            // Button States
+            document.getElementById('prev-btn').disabled = currentSlide === 1;
+            const nextBtn = document.getElementById('next-btn');
+            if (currentSlide === totalSlides) {
+                nextBtn.innerHTML = `<span>Finalizar</span> <i class="fa-solid fa-check"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Siguiente</span> <i class="fa-solid fa-chevron-right"></i>`;
+            }
+
+            // Render Dots
+            renderDots();
+            renderDrawerList();
+
+            // Actualizar fecha en el certificado
+            if (currentSlide === 12) {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+                document.getElementById('cert-date').textContent = `Fecha de emisión: ${dateStr}`;
+                
+                // Mostrar nombre del certificado
+                const nameInput = document.getElementById('cert-name-input');
+                if (nameInput && nameInput.value.trim()) {
+                    document.getElementById('cert-name-display').textContent = nameInput.value.trim();
+                    document.getElementById('cert-name-display').classList.remove('hidden');
+                }
+            }
+        }
+
+        function nextSlide() {
+            // Si estamos en el quiz, verificar que la pregunta actual esté respondida correctamente
+            if (currentSlide === 11) {
+                // Verificar si todas las preguntas son correctas
+                let allCorrect = true;
+                for (let i = 1; i <= totalQuestions; i++) {
+                    if (!quizAnswered[i] || !quizCorrect[i]) {
+                        allCorrect = false;
+                        break;
+                    }
+                }
+                if (allCorrect) {
+                    // Si todas son correctas, ir al certificado
+                    goToSlide(12);
+                    return;
+                } else {
+                    // Mostrar mensaje
+                    const statusText = document.getElementById('quiz-status-text');
+                    statusText.textContent = '¡Responde correctamente todas las preguntas para continuar!';
+                    statusText.className = 'text-xs text-amber-400';
+                    return;
+                }
+            }
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlideView();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlideView();
+            }
+        }
+
+        function goToSlide(slideNum) {
+            if (slideNum >= 1 && slideNum <= totalSlides) {
+                currentSlide = slideNum;
+                updateSlideView();
+                closeSlideMenu();
+            }
+        }
+
+        function renderDots() {
+            const container = document.getElementById('dots-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className =
+                    `w-2.5 h-2.5 rounded-full transition-all duration-200 ${i === currentSlide ? 'bg-teal-400 w-6' : 'bg-slate-700 hover:bg-slate-500'}`;
+                dot.onclick = () => goToSlide(i);
+                dot.title = slideTitles[i - 1];
+                container.appendChild(dot);
+            }
+        }
+
+        function renderDrawerList() {
+            const list = document.getElementById('drawer-slide-list');
+            list.innerHTML = '';
+            slideTitles.forEach((title, idx) => {
+                const slideNum = idx + 1;
+                const item = document.createElement('button');
+                item.className =
+                    `w-full text-left p-3 rounded-xl transition flex items-center justify-between ${slideNum === currentSlide ? 'bg-teal-600/30 text-teal-200 font-bold border border-teal-500/40' : 'bg-slate-800/60 hover:bg-slate-800 text-slate-300'}`;
+                item.innerHTML = `<span>${title}</span> <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>`;
+                item.onclick = () => goToSlide(slideNum);
+                list.appendChild(item);
+            });
+        }
+
+        function toggleSlideMenu() {
+            const drawer = document.getElementById('slide-drawer');
+            if (drawer.classList.contains('opacity-0')) {
+                drawer.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                closeSlideMenu();
+            }
+        }
+
+        function closeSlideMenu() {
+            const drawer = document.getElementById('slide-drawer');
+            drawer.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                e.preventDefault();
+                if (currentSlide === 11) {
+                    // En el quiz, navegar a la siguiente pregunta si está respondida
+                    if (quizAnswered[currentQuestion]) {
+                        navigateQuiz(1);
+                    }
+                } else {
+                    nextSlide();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (currentSlide === 11) {
+                    navigateQuiz(-1);
+                } else {
+                    prevSlide();
+                }
+            }
+        });
+
+        // ==========================================
+        // INTERACTIVOS DE LAS DIAPOSITIVAS
+        // ==========================================
+
+        // Slide 3: Hazard Tabs
+        function switchHazardTab(type) {
+            document.querySelectorAll('.hazard-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-400');
+            });
+            document.querySelectorAll('.hazard-content').forEach(content => content.classList.add('hidden'));
+
+            document.getElementById(`tab-btn-${type}`).classList.add('bg-teal-600', 'text-white');
+            document.getElementById(`tab-btn-${type}`).classList.remove('bg-slate-800', 'text-slate-400');
+            document.getElementById(`tab-content-${type}`).classList.remove('hidden');
+        }
+
+        // Slide 5: Handwash Timer
+        let timerInterval = null;
+
+        function startHandwashTimer() {
+            let timeLeft = 20;
+            const display = document.getElementById('handwash-timer');
+            const status = document.getElementById('timer-status');
+            const btn = document.getElementById('timer-btn');
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            status.innerText = "¡Enjabona y frota palmas, dorsos, dedos y uñas!";
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                display.innerText = `${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    display.innerText = "¡Listo!";
+                    status.innerText = "¡Excelente! Ahora enjuaga y seca con papel.";
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                }
+            }, 1000);
+        }
+
+        // Slide 6: Cutting Boards
+        const boardData = {
+            red: {
+                title: "Tabla Roja: Carnes Rojas Crudas",
+                desc: "Uso exclusivo para carne de res, cerdo y cordero crudo. Previene contaminación por bacterias cárnicas.",
+                icon: "fa-solid fa-cow",
+                colorClass: "border-rose-500",
+                tagClass: "bg-rose-500/20 text-rose-300",
+                iconColor: "text-rose-400"
+            },
+            yellow: {
+                title: "Tabla Amarilla: Aves Crudas (Pollo y Pavo)",
+                desc: "Uso exclusivo para pollo, pavo y aves crudas. Previene contagio masivo por Salmonella.",
+                icon: "fa-solid fa-drumstick-bite",
+                colorClass: "border-amber-500",
+                tagClass: "bg-amber-500/20 text-amber-300",
+                iconColor: "text-amber-400"
+            },
+            blue: {
+                title: "Tabla Azul: Pescados y Mariscos Crudos",
+                desc: "Uso exclusivo para filetes de pescado y mariscos frescos.",
+                icon: "fa-solid fa-fish",
+                colorClass: "border-sky-500",
+                tagClass: "bg-sky-500/20 text-sky-300",
+                iconColor: "text-sky-400"
+            },
+            green: {
+                title: "Tabla Verde: Frutas y Verduras Desinfectadas",
+                desc: "Uso exclusivo para hortalizas, verduras de ensalada y frutas listas para consumir.",
+                icon: "fa-solid fa-apple-whole",
+                colorClass: "border-emerald-500",
+                tagClass: "bg-emerald-500/20 text-emerald-300",
+                iconColor: "text-emerald-400"
+            },
+            white: {
+                title: "Tabla Blanca: Alimentos Cocinados y Quesos",
+                desc: "Uso exclusivo para panes, fiambres, quesos y carnes ya cocinadas. NUNCA colocar nada crudo aquí.",
+                icon: "fa-solid fa-cheese",
+                colorClass: "border-slate-300",
+                tagClass: "bg-slate-200/20 text-slate-100",
+                iconColor: "text-slate-200"
+            }
+        };
+
+        function selectBoard(color) {
+            const data = boardData[color];
+            const box = document.getElementById('board-info-box');
+
+            box.className =
+                `glass-panel-light p-5 rounded-2xl border-l-4 ${data.colorClass} flex items-center justify-between transition-all`;
+            document.getElementById('board-title').innerText = data.title;
+            document.getElementById('board-desc').innerText = data.desc;
+            document.getElementById('board-tag').className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${data.tagClass}`;
+            document.getElementById('board-icon').className = `text-4xl ${data.iconColor} pl-4`;
+            document.getElementById('board-icon').innerHTML = `<i class="${data.icon}"></i>`;
+        }
+
+        // Slide 7: Thermometer Slider
+        function updateTempDisplay(val) {
+            const tempVal = parseInt(val);
+            document.getElementById('temp-value').innerText = `${tempVal}°C`;
+
+            const box = document.getElementById('temp-status-box');
+            const icon = document.getElementById('temp-icon');
+            const title = document.getElementById('temp-zone-title');
+            const desc = document.getElementById('temp-zone-desc');
+
+            if (tempVal >= 5 && tempVal <= 60) {
+                box.className = "mt-4 p-4 rounded-xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-between";
+                icon.className = "text-3xl text-rose-400";
+                icon.innerHTML = `<i class="fa-solid fa-skull-crossbones"></i>`;
+                title.className = "font-bold text-rose-300 text-sm sm:text-base";
+                title.innerText = "¡ZONA DE PELIGRO TÉRMICO! (5°C a 60°C)";
+                desc.innerText = "Las bacterias se duplican aceleradamente cada 20 minutos. ¡Evita mantener alimentos aquí!";
+            } else if (tempVal > 60) {
+                box.className = "mt-4 p-4 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-between";
+                icon.className = "text-3xl text-amber-400";
+                icon.innerHTML = `<i class="fa-solid fa-fire-flame-curved"></i>`;
+                title.className = "font-bold text-amber-300 text-sm sm:text-base";
+                title.innerText = tempVal >= 75 ? "ZONA DE COCCIÓN SEGURA (>75°C)" : "ZONA DE MANTENIMIENTO CALIENTE (>60°C)";
+                desc.innerText = "Las bacterias mueren o detienen su reproducción. Ideal para sopas, guisos y mostradores de servido.";
+            } else {
+                box.className = "mt-4 p-4 rounded-xl bg-sky-500/20 border border-sky-500/50 flex items-center justify-between";
+                icon.className = "text-3xl text-sky-400";
+                icon.innerHTML = `<i class="fa-solid fa-snowflake"></i>`;
+                title.className = "font-bold text-sky-300 text-sm sm:text-base";
+                title.innerText = tempVal <= -18 ? "ZONA DE CONGELACIÓN (-18°C)" : "ZONA DE REFRIGERACIÓN (<5°C)";
+                desc.innerText = "El crecimiento bacteriano se ralentiza o se adormece. Mantiene los insumos frescos e inocuos.";
+            }
+        }
+
+        // ==========================================
+        // QUIZ DE 5 PREGUNTAS - PREGUNTA POR PREGUNTA
+        // ==========================================
+        function checkQuizAnswer(btn, isCorrect, questionNum) {
+            // Si ya fue respondida esta pregunta, no hacer nada
+            if (quizAnswered[questionNum]) return;
+
+            const questionDiv = document.querySelector(`.quiz-question[data-question="${questionNum}"]`);
+            const feedback = questionDiv.querySelector('.quiz-feedback');
+            const options = questionDiv.querySelectorAll('.quiz-option');
+
+            // Marcar como respondida
+            quizAnswered[questionNum] = true;
+
+            // Deshabilitar todas las opciones de esta pregunta
+            options.forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-60');
+            });
+
+            if (isCorrect) {
+                btn.classList.remove('bg-slate-900');
+                btn.classList.add('bg-emerald-600/40', 'border-emerald-500');
+                feedback.classList.remove('hidden', 'bg-rose-950/80', 'text-rose-300');
+                feedback.classList.add('bg-emerald-950/80', 'text-emerald-300', 'border', 'border-emerald-500/40');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>¡Correcto!</strong>`;
+                quizCorrect[questionNum] = true;
+            } else {
+                btn.classList.remove('bg-slate-900');
+                btn.classList.add('bg-rose-600/40', 'border-rose-500');
+                feedback.classList.remove('hidden', 'bg-emerald-950/80', 'text-emerald-300');
+                feedback.classList.add('bg-rose-950/80', 'text-rose-300', 'border', 'border-rose-500/40');
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Incorrecto.</strong> Revisa el material de la capacitación.`;
+                quizCorrect[questionNum] = false;
+            }
+
+            // Actualizar progreso
+            updateQuizProgress();
+
+            // Habilitar navegación
+            document.getElementById('quiz-next-btn').disabled = false;
+
+            // Verificar si todas las preguntas fueron respondidas correctamente
+            checkAllCorrect();
+        }
+
+        function updateQuizProgress() {
+            let correct = 0;
+            let answered = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (quizAnswered[i]) answered++;
+                if (quizCorrect[i]) correct++;
+            }
+            document.getElementById('quiz-progress-badge').textContent = `${correct} / ${totalQuestions} correctas`;
+            document.getElementById('current-q-num').textContent = currentQuestion;
+            document.getElementById('total-q-num').textContent = totalQuestions;
+
+            // Actualizar estado de la pregunta actual
+            const statusText = document.getElementById('quiz-status-text');
+            if (quizAnswered[currentQuestion]) {
+                if (quizCorrect[currentQuestion]) {
+                    statusText.textContent = '✅ Respuesta correcta';
+                    statusText.className = 'text-xs text-emerald-400';
+                } else {
+                    statusText.textContent = '❌ Respuesta incorrecta. Revisa el material.';
+                    statusText.className = 'text-xs text-rose-400';
+                }
+            } else {
+                statusText.textContent = 'Selecciona una respuesta';
+                statusText.className = 'text-xs text-slate-400';
+            }
+
+            // Actualizar botones de navegación
+            document.getElementById('quiz-prev-btn').disabled = currentQuestion === 1;
+            document.getElementById('quiz-next-btn').disabled = !quizAnswered[currentQuestion] || currentQuestion === totalQuestions;
+        }
+
+        function navigateQuiz(direction) {
+            const newQuestion = currentQuestion + direction;
+            if (newQuestion < 1 || newQuestion > totalQuestions) return;
+
+            // Ocultar pregunta actual
+            document.querySelector(`.quiz-question[data-question="${currentQuestion}"]`).classList.remove('active');
+            
+            // Mostrar nueva pregunta
+            currentQuestion = newQuestion;
+            document.querySelector(`.quiz-question[data-question="${currentQuestion}"]`).classList.add('active');
+            
+            // Actualizar progreso
+            updateQuizProgress();
+        }
+
+        function checkAllCorrect() {
+            let answered = 0;
+            let correct = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (quizAnswered[i]) answered++;
+                if (quizCorrect[i]) correct++;
+            }
+
+            const allCorrect = (answered === totalQuestions && correct === totalQuestions);
+            const completeContainer = document.getElementById('quiz-complete-container');
+            const nextBtn = document.getElementById('quiz-next-btn');
+
+            if (allCorrect) {
+                completeContainer.classList.remove('hidden');
+                document.getElementById('quiz-status-text').textContent = '🎉 ¡Has completado todas las preguntas correctamente!';
+                document.getElementById('quiz-status-text').className = 'text-xs text-emerald-400';
+                // Ocultar botón siguiente
+                nextBtn.classList.add('hidden');
+                // Mostrar mensaje en el botón de navegación principal
+                document.querySelector('footer #next-btn').innerHTML = `<span>Ver Certificado</span> <i class="fa-solid fa-award"></i>`;
+            } else {
+                completeContainer.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                // Restaurar texto del botón de navegación
+                document.querySelector('footer #next-btn').innerHTML = `<span>Siguiente</span> <i class="fa-solid fa-chevron-right"></i>`;
+            }
+        }
+
+        // ==========================================
+        // CERTIFICADO - MANEJO DEL NOMBRE
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('cert-name-input');
+            if (nameInput) {
+                nameInput.addEventListener('input', function() {
+                    const val = this.value.trim();
+                    if (val) {
+                        document.getElementById('cert-name-display').textContent = val;
+                        document.getElementById('cert-name-display').classList.remove('hidden');
+                    } else {
+                        document.getElementById('cert-name-display').classList.add('hidden');
+                    }
+                });
+            }
+        });
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        window.onload = function() {
+            updateSlideView();
+            // Inicializar quiz
+            updateQuizProgress();
+            document.getElementById('quiz-prev-btn').disabled = true;
+            
+            // Recuperar nombre guardado
+            const savedName = localStorage.getItem('bpm_participant_name');
+            if (savedName) {
+                const nameInput = document.getElementById('cert-name-input');
+                if (nameInput) {
+                    nameInput.value = savedName;
+                    document.getElementById('cert-name-display').textContent = savedName;
+                    document.getElementById('cert-name-display').classList.remove('hidden');
+                }
+            }
+        };
+
+        // Función para actualizar el nombre en el certificado
+        function setParticipantName(name) {
+            if (name && name.trim()) {
+                document.getElementById('cert-name-display').textContent = name.trim();
+                document.getElementById('cert-name-display').classList.remove('hidden');
+                localStorage.setItem('bpm_participant_name', name.trim());
+            }
+        }
+    </script>
+</body>
+</html>
